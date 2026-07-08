@@ -125,11 +125,108 @@ export default function ResumeEditor({ initialData, onUpdateData, onReset, edito
     const preview = document.getElementById('resume-preview-content');
     if (!preview) return;
 
-    let styleBlock = '';
-    const styles = document.querySelectorAll('style');
-    styles.forEach((style) => {
-      styleBlock += style.innerHTML;
-    });
+    // We clone the preview element
+    const clone = preview.cloneNode(true) as HTMLElement;
+
+    // Helper to recursively copy computed styles to inline styles
+    const copyComputedStyles = (source: HTMLElement, target: HTMLElement) => {
+      const computed = window.getComputedStyle(source);
+      
+      // Copy key design presentation properties that Word and web browsers support
+      const propsToCopy = [
+        'font-family', 'font-size', 'font-weight', 'line-height', 'color', 
+        'background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+        'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+        'border-top-width', 'border-top-style', 'border-top-color',
+        'border-bottom-width', 'border-bottom-style', 'border-bottom-color',
+        'border-left-width', 'border-left-style', 'border-left-color',
+        'border-right-width', 'border-right-style', 'border-right-color',
+        'text-align', 'text-transform', 'letter-spacing', 'display',
+        'width', 'height', 'max-width', 'border-radius', 'vertical-align',
+        'box-sizing'
+      ];
+
+      propsToCopy.forEach(prop => {
+        const val = computed.getPropertyValue(prop);
+        if (val) {
+          target.style.setProperty(prop, val);
+        }
+      });
+
+      // Layout translation for Word compatibility (Tables are the absolute gold-standard in MS Word)
+      const classes = source.className || '';
+      
+      // If it's a grid row or side-by-side flex block, convert them to Word-friendly table format inline
+      if (classes.includes('grid-cols-2') || classes.includes('grid-cols-3') || (classes.includes('flex') && !classes.includes('flex-col') && !classes.includes('flex-wrap'))) {
+        target.style.display = 'table';
+        target.style.width = '100%';
+        target.style.tableLayout = 'fixed';
+        target.style.borderCollapse = 'collapse';
+        
+        // Convert children to table-cells
+        Array.from(target.children).forEach((child) => {
+          const c = child as HTMLElement;
+          c.style.display = 'table-cell';
+          c.style.verticalAlign = 'top';
+          c.style.padding = '8px';
+          
+          if (classes.includes('grid-cols-2')) {
+            c.style.width = '50%';
+          } else if (classes.includes('grid-cols-3')) {
+            c.style.width = '33.33%';
+          }
+        });
+      }
+
+      // Explicit percentage widths matching Tailwind
+      if (classes.includes('w-1/3') || classes.includes('md:w-1/3')) {
+        target.style.width = '33.33%';
+        target.style.display = 'table-cell';
+        target.style.verticalAlign = 'top';
+      }
+      if (classes.includes('w-2/3') || classes.includes('md:w-2/3')) {
+        target.style.width = '66.66%';
+        target.style.display = 'table-cell';
+        target.style.verticalAlign = 'top';
+      }
+      if (classes.includes('w-1/2') || classes.includes('md:w-1/2')) {
+        target.style.width = '50%';
+        target.style.display = 'table-cell';
+        target.style.verticalAlign = 'top';
+      }
+      if (classes.includes('w-1/4') || classes.includes('md:w-1/4')) {
+        target.style.width = '25%';
+        target.style.display = 'table-cell';
+        target.style.verticalAlign = 'top';
+      }
+      if (classes.includes('w-3/4') || classes.includes('md:w-3/4')) {
+        target.style.width = '75%';
+        target.style.display = 'table-cell';
+        target.style.verticalAlign = 'top';
+      }
+
+      // Text aligns
+      if (classes.includes('justify-between')) {
+        const children = Array.from(target.children);
+        if (children.length >= 2) {
+          (children[0] as HTMLElement).style.textAlign = 'left';
+          (children[children.length - 1] as HTMLElement).style.textAlign = 'right';
+        }
+      }
+
+      // Recursively style all child elements
+      const sourceChildren = Array.from(source.children);
+      const targetChildren = Array.from(target.children);
+      
+      for (let i = 0; i < sourceChildren.length; i++) {
+        if (sourceChildren[i] && targetChildren[i]) {
+          copyComputedStyles(sourceChildren[i] as HTMLElement, targetChildren[i] as HTMLElement);
+        }
+      }
+    };
+
+    // Style the cloned node recursively
+    copyComputedStyles(preview, clone);
 
     const header = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -137,19 +234,23 @@ export default function ResumeEditor({ initialData, onUpdateData, onReset, edito
         <meta charset='utf-8'>
         <title>Resume Export</title>
         <style>
+          /* Base word processing page settings and resets */
           body { 
-            font-family: 'Arial', sans-serif; 
-            background-color: white !important; 
-            color: black !important;
+            margin: 0;
+            padding: 0;
+            background-color: white;
+            font-family: 'Arial', 'Inter', sans-serif;
           }
-          * { box-sizing: border-box; }
-          ${styleBlock}
+          p, div, span, li, h1, h2, h3, h4, h5, h6 {
+            margin: 0;
+            word-wrap: break-word;
+          }
         </style>
       </head>
-      <body style="background-color: white; color: black;">
+      <body>
     `;
     const footer = "</body></html>";
-    const html = header + preview.innerHTML + footer;
+    const html = header + clone.innerHTML + footer;
     const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

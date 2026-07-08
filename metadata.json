@@ -1,0 +1,10 @@
+{
+  "name": "Remix: Remix:  Resume Forge",
+  "description": "An interactive, animated resume builder with a clean professional aesthetic.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

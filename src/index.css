@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--user-font, "Inter", ui-sans-serif, system-ui, sans-serif);
+  --font-serif: var(--user-font-serif, "Playfair Display", ui-serif, Georgia, serif);
+  --font-mono: var(--user-font-mono, ui-monospace, SFMono-Regular, monospace);
+  
+                
+  --color-theme-accent: var(--theme-accent, #4f46e5);
+  
+  --color-app-bg: var(--app-bg);
+  --color-app-text: var(--app-text);
+  --color-app-title: var(--app-title);
+  --color-app-panel: var(--app-panel);
+  --color-app-border: var(--app-border);
+  --color-app-input: var(--app-input);
+  --color-app-input-border: var(--app-input-border);
+  --color-app-accent: var(--app-accent);
+  --color-app-accent-hover: var(--app-accent-hover);
+  --color-app-card: var(--app-card);
+  --color-app-hover: var(--app-hover);
+}
+
+:root {
+  --app-bg: #0A0A0B;
+  --app-text: #cbd5e1;
+  --app-title: #ffffff;
+  --app-panel: rgba(6, 6, 8, 0.7);
+  --app-border: rgba(255, 255, 255, 0.05);
+  --app-input: rgba(0, 0, 0, 0.4);
+  --app-input-border: rgba(255, 255, 255, 0.1);
+  --app-accent: #6366f1;
+  --app-accent-hover: #4f46e5;
+  --app-card: rgba(255, 255, 255, 0.03);
+  --app-hover: rgba(255, 255, 255, 0.1);
+}
+
+body {
+  @apply bg-app-bg text-app-text font-sans antialiased transition-colors duration-500;
+}
+
+@media print {
+  @page { 
+    size: A4 portrait;
+    margin: 0; 
+  }
+  
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    background: white !important;
+    color: black !important;
+  }
+  
+  /* Hide all editor UI, sidebars, toolbars, buttons and modals */
+  body > div > div, 
+  .print\:hidden,
+  button,
+  nav,
+  aside,
+  header {
+    display: none !important;
+  }
+  
+  /* Show only the core paper canvas */
+  #resume-preview-content {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+  }
+  
+  #resume-preview-content > div {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+@layer components {
+  .sidebar-input {
+    @apply w-full bg-app-input border border-app-input-border rounded-xl px-4 py-3 text-app-title focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent transition-all font-medium text-sm placeholder:text-app-text;
+  }
+  .sidebar-textarea {
+    @apply w-full bg-app-input border border-app-input-border rounded-xl px-4 py-3 text-app-title focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent transition-all font-medium text-sm placeholder:text-app-text resize-none leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .resume-size-sm {
+    font-size: 0.9em;
+  }
+  .resume-size-base {
+    font-size: 1em;
+  }
+  .resume-size-lg {
+    font-size: 1.1em;
+  }
+  
+  /* We can override text utilities if we are inside resume-size-sm */
+  .resume-size-sm .text-xs { font-size: 0.65rem; line-height: 0.9rem; }
+  .resume-size-sm .text-sm { font-size: 0.8rem; line-height: 1.1rem; }
+  .resume-size-sm .text-base { font-size: 0.9rem; line-height: 1.35rem; }
+  .resume-size-sm .text-lg { font-size: 1rem; line-height: 1.5rem; }
+  .resume-size-sm .text-xl { font-size: 1.125rem; line-height: 1.6rem; }
+  
+  .resume-size-lg .text-xs { font-size: 0.85rem; line-height: 1.15rem; }
+  .resume-size-lg .text-sm { font-size: 1rem; line-height: 1.4rem; }
+  .resume-size-lg .text-base { font-size: 1.125rem; line-height: 1.6rem; }
+  .resume-size-lg .text-lg { font-size: 1.25rem; line-height: 1.8rem; }
+  .resume-size-lg .text-xl { font-size: 1.375rem; line-height: 1.9rem; }
+
+  /* Spacing */
+  .resume-spacing-compact .gap-2, .resume-spacing-compact.gap-2 { gap: 0.25rem !important; }
+  .resume-spacing-compact .gap-3, .resume-spacing-compact.gap-3 { gap: 0.5rem !important; }
+  .resume-spacing-compact .gap-4, .resume-spacing-compact.gap-4 { gap: 0.75rem !important; }
+  .resume-spacing-compact .gap-6, .resume-spacing-compact.gap-6 { gap: 1rem !important; }
+  .resume-spacing-compact .gap-8, .resume-spacing-compact.gap-8 { gap: 1.5rem !important; }
+  .resume-spacing-compact .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem !important; }
+  .resume-spacing-compact .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem !important; }
+  .resume-spacing-compact .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem !important; }
+  .resume-spacing-compact .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem !important; }
+  .resume-spacing-compact .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem !important; }
+  .resume-spacing-compact .p-8, .resume-spacing-compact.p-8 { padding: 1.5rem !important; }
+  .resume-spacing-compact .p-12, .resume-spacing-compact.p-12 { padding: 2rem !important; }
+  
+  .resume-spacing-spacious .gap-2, .resume-spacing-spacious.gap-2 { gap: 0.75rem !important; }
+  .resume-spacing-spacious .gap-3, .resume-spacing-spacious.gap-3 { gap: 1rem !important; }
+  .resume-spacing-spacious .gap-4, .resume-spacing-spacious.gap-4 { gap: 1.5rem !important; }
+  .resume-spacing-spacious .gap-6, .resume-spacing-spacious.gap-6 { gap: 2rem !important; }
+  .resume-spacing-spacious .gap-8, .resume-spacing-spacious.gap-8 { gap: 2.5rem !important; }
+  .resume-spacing-spacious .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem !important; }
+  .resume-spacing-spacious .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem !important; }
+  .resume-spacing-spacious .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem !important; }
+  .resume-spacing-spacious .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem !important; }
+  .resume-spacing-spacious .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2.5rem !important; }
+  .resume-spacing-spacious .p-8, .resume-spacing-spacious.p-8 { padding: 2.5rem !important; }
+  .resume-spacing-spacious .p-12, .resume-spacing-spacious.p-12 { padding: 3.5rem !important; }
+}
